@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Andk228/wether/internal/client/http/geocoding"
-	openmeteo "github.com/Andk228/wether/internal/client/http/open_meteo"
+	"github.com/BOBS332/wether.git/internal/client/http/geocoding"
+	openmeteo "github.com/BOBS332/wether.git/internal/client/http/open_meteo"
 	"github.com/go-co-op/gocron/v2"
 	"github.com/jackc/pgx/v5"
 )

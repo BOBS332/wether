@@ -1,8 +1,9 @@
-module github.com/Andk228/wether
+module github.com/BOBS332/wether.git
 
 go 1.25.7
 
 require (
+	github.com/Andk228/wether v0.0.0-20260615163856-0e47bd809e5b // indirect
 	github.com/go-chi/chi/v5 v5.3.0 // indirect
 	github.com/go-co-op/gocron/v2 v2.21.2 // indirect
 	github.com/google/uuid v1.6.0 // indirect
