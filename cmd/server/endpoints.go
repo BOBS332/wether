@@ -11,28 +11,32 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func startEndpointUpdater(ctx context.Context, conn *pgx.Conn) http.Handler {
-
+func startEndpointUpdater(ctx context.Context, pool *pgxpool.Pool, cityQueue chan<- string) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 
 	r.Get("/{city}", func(w http.ResponseWriter, r *http.Request) {
-		givencity.mu.Lock()
-		defer givencity.mu.Unlock()
+		city := chi.URLParam(r, "city")
 
-		givencity.city = chi.URLParam(r, "city")
-		givencity.processingCities = append(givencity.processingCities, givencity.city)
+		select {
+		case cityQueue <- city:
+		default:
+			w.WriteHeader(http.StatusServiceUnavailable)
+			w.Write([]byte("queue full"))
+			return
+		}
 
-		fmt.Printf("Requested city %s\n", givencity.city)
+		fmt.Printf("Requested city %s\n", city)
 
 		var meteoValues MeteoValues
-		err := conn.QueryRow(
+		err := pool.QueryRow(
 			ctx,
 			`SELECT city, timestamp, temperature, windspeed FROM meteovalues 
 			WHERE city = $1 ORDER BY timestamp DESC LIMIT 1`,
-			givencity.city).Scan(&meteoValues.Name, &meteoValues.Timestamp, &meteoValues.Temperature, &meteoValues.WindSpeed)
+			city).Scan(&meteoValues.Name, &meteoValues.Timestamp, &meteoValues.Temperature, &meteoValues.WindSpeed)
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				w.WriteHeader(http.StatusNotFound)
